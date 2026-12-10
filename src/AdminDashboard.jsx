@@ -1409,7 +1409,10 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
       }
 
       const paymentStatus =
-        normalizePaymentStatus(manualData["حالة السداد"]) || null;
+        claimForm.paymentStatus ||
+        normalizePaymentStatus(manualData["حالة السداد"]) ||
+        null;
+      if (paymentStatus) manualData["حالة السداد"] = paymentStatus;
       const totalAmount = extractTotalAmount(manualData);
       const installmentValues = [0, 1, 2, 3].map(
         (index) => Number(claimForm.installmentAmounts?.[index]) || 0
@@ -2963,7 +2966,12 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
           claimLoading={claimLoading}
           columns={Array.from(
             new Set(claims.flatMap((claim) => Object.keys(claim.data || {})))
-          ).filter((key) => key !== "م" && key !== "رقم المطالبة")}
+          ).filter(
+            (key) =>
+              key !== "م" &&
+              key !== "رقم المطالبة" &&
+              key !== "حالة السداد"
+          )}
           onDeleteColumn={deleteClaimColumnGlobally}
           onClose={() => setShowClaimForm(false)}
           onSave={addManualClaim}

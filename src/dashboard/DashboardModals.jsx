@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { styles } from "./styles";
 import { STATUS, TASK_TYPES, getType, PROTECTED_CLAIM_DATA_KEYS } from "./data";
 import { Detail, Field, Modal, StatusBadge } from "./ui";
-import { normalizePaymentStatus } from "../services/claimParsing";
 
 export function TaskFormModal({
   taskForm,
@@ -137,6 +136,13 @@ export function TaskFormModal({
   );
 }
 
+export const PAYMENT_STATUS_OPTIONS = [
+  "خالي الطرف",
+  "لم يسدد",
+  "بدون وجه حق",
+  "جاري السداد",
+];
+
 function parseClaimNumber(value) {
   const clean = String(value ?? "")
     .replace(/,/g, "")
@@ -172,8 +178,7 @@ export function ClaimFormModal({
   );
   const paidSum = paidInstallments.reduce((sum, value) => sum + value, 0);
   const remainingAmount = totalAmount - paidSum;
-  const showInstallments =
-    normalizePaymentStatus(extraData["حالة السداد"]) === "جاري السداد";
+  const showInstallments = claimForm.paymentStatus === "جاري السداد";
 
   return (
     <Modal title="＋ إضافة مطالبة جديدة" onClose={onClose}>
@@ -301,6 +306,28 @@ export function ClaimFormModal({
           </div>
         </div>
       )}
+
+      <div style={{ marginTop: 18 }}>
+        <Field label="حالة السداد">
+          <select
+            value={claimForm.paymentStatus || ""}
+            onChange={(e) =>
+              setClaimForm((prev) => ({
+                ...prev,
+                paymentStatus: e.target.value,
+              }))
+            }
+            style={styles.input}
+          >
+            <option value="">اختر حالة السداد</option>
+            {PAYMENT_STATUS_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
 
       {showInstallments && (
         <Field label="الأقساط المسددة (4 أقساط)" full>

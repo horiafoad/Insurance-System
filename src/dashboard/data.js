@@ -219,6 +219,7 @@ export const PROTECTED_CLAIM_DATA_KEYS = new Set([
 
 export const createEmptyClaim = () => ({
   sheetName: "إضافة يدوية",
+  paymentStatus: "",
   installmentAmounts: ["", "", "", ""],
   extraData: {},
   hiddenColumns: [],
