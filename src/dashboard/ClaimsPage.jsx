@@ -79,7 +79,7 @@ export default function ClaimsPage({
       });
     });
 
-    return result;
+    return result.filter((key) => key !== "م");
   }, [allClaims]);
 
   const total = allClaims.length;
