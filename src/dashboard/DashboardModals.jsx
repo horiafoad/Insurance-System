@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { styles } from "./styles";
-import { STATUS, TASK_TYPES, getType } from "./data";
+import { STATUS, TASK_TYPES, getType, PROTECTED_CLAIM_DATA_KEYS } from "./data";
 import { Detail, Field, Modal, StatusBadge } from "./ui";
 import { normalizePaymentStatus } from "../services/claimParsing";
 
@@ -238,55 +238,64 @@ export function ClaimFormModal({
                     }}
                   />
                 </label>
-                <button
-                  type="button"
-                  title={"حذف نهائي لبند «" + key + "» من كل المطالبات"}
-                  disabled={Boolean(deletingColumn)}
-                  onClick={async () => {
-                    if (deletingColumn) return;
-                    const confirmed = window.confirm(
-                      "حذف نهائي لبند «" +
-                        key +
-                        "» من كل المطالبات؟ لن يعود للظهور مجددًا."
-                    );
-                    if (!confirmed) return;
-                    setDeletingColumn(key);
-                    try {
-                      if (onDeleteColumn) await onDeleteColumn(key);
-                      setClaimForm((prev) => ({
-                        ...prev,
-                        hiddenColumns: [
-                          ...(prev.hiddenColumns || []),
-                          key,
-                        ],
-                        extraData: {
-                          ...(prev.extraData || {}),
-                          [key]: "",
-                        },
-                      }));
-                    } catch (error) {
-                      console.error(error);
-                      alert(
-                        "تعذر حذف البند: " +
-                          (error?.message || String(error))
+                {PROTECTED_CLAIM_DATA_KEYS.has(key) ? (
+                  <span
+                    title="حقل أساسي لا يمكن حذفه"
+                    style={{ padding: "11px 8px", fontSize: 14 }}
+                  >
+                    🔒
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    title={"حذف نهائي لبند «" + key + "» من كل المطالبات"}
+                    disabled={Boolean(deletingColumn)}
+                    onClick={async () => {
+                      if (deletingColumn) return;
+                      const confirmed = window.confirm(
+                        "حذف نهائي لبند «" +
+                          key +
+                          "» من كل المطالبات؟ لن يعود للظهور مجددًا."
                       );
-                    } finally {
-                      setDeletingColumn(null);
-                    }
-                  }}
-                  style={{
-                    border: "1px solid #FECACA",
-                    background: "#FEF2F2",
-                    color: "#B91C1C",
-                    borderRadius: 8,
-                    padding: "11px 10px",
-                    cursor: deletingColumn ? "wait" : "pointer",
-                    fontSize: 14,
-                    opacity: deletingColumn ? 0.6 : 1,
-                  }}
-                >
-                  {deletingColumn === key ? "…" : "🗑️"}
-                </button>
+                      if (!confirmed) return;
+                      setDeletingColumn(key);
+                      try {
+                        if (onDeleteColumn) await onDeleteColumn(key);
+                        setClaimForm((prev) => ({
+                          ...prev,
+                          hiddenColumns: [
+                            ...(prev.hiddenColumns || []),
+                            key,
+                          ],
+                          extraData: {
+                            ...(prev.extraData || {}),
+                            [key]: "",
+                          },
+                        }));
+                      } catch (error) {
+                        console.error(error);
+                        alert(
+                          "تعذر حذف البند: " +
+                            (error?.message || String(error))
+                        );
+                      } finally {
+                        setDeletingColumn(null);
+                      }
+                    }}
+                    style={{
+                      border: "1px solid #FECACA",
+                      background: "#FEF2F2",
+                      color: "#B91C1C",
+                      borderRadius: 8,
+                      padding: "11px 10px",
+                      cursor: deletingColumn ? "wait" : "pointer",
+                      fontSize: 14,
+                      opacity: deletingColumn ? 0.6 : 1,
+                    }}
+                  >
+                    {deletingColumn === key ? "…" : "🗑️"}
+                  </button>
+                )}
               </div>
             ))}
           </div>

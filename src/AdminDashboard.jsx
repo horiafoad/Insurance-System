@@ -5,6 +5,7 @@ import { styles } from "./dashboard/styles";
 import {
   MENU_ITEMS,
   createEmptyClaim,
+  PROTECTED_CLAIM_DATA_KEYS,
   createEmptyTask,
   mapTaskFromDatabase,
   mapTaskToDatabase,
@@ -1331,6 +1332,9 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
 
   /* حذف نهائي لعمود من بيانات كل المطالبات — لا يظهر مجددًا في أعمدة النموذج. */
   const deleteClaimColumnGlobally = async (key) => {
+    if (PROTECTED_CLAIM_DATA_KEYS.has(key)) {
+      throw new Error("هذا حقل أساسي ولا يمكن حذفه من المطالبات.");
+    }
     const { data: rows, error } = await supabase
       .from("claims")
       .select("id,data");

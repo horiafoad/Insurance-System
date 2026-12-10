@@ -207,6 +207,16 @@ export const createEmptyTask = () => ({
   notes: "",
 });
 
+export const PROTECTED_CLAIM_DATA_KEYS = new Set([
+  "حالة السداد",
+  "الاسم",
+  "اسم صاحب المطالبة",
+  "رقم المطالبة",
+  "مبلغ مطلوب",
+  "المبلغ",
+  "المبلغ الإجمالي",
+]);
+
 export const createEmptyClaim = () => ({
   sheetName: "إضافة يدوية",
   installmentAmounts: ["", "", "", ""],
