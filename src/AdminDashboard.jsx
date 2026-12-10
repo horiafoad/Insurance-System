@@ -97,6 +97,21 @@ import {
   getClaimSummary,
 } from "./services/claimInstallmentsService";
 
+/* توحيد أسماء المطالبات قبل مقارنة التكرار (أ/إ/آ، ة/ه، التشكيل...). */
+function normalizeArabicName(value) {
+  return String(value ?? "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[^a-z0-9\u0621-\u064a ]/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 export default function AdminDashboard({ currentUser, focusRequestId: propFocusId }) {
   const qrCodeFromUrl = new URLSearchParams(window.location.search).get("qr")?.trim() || "";
   const openRequestFromUrl = new URLSearchParams(window.location.search).get("openRequest") || "";
@@ -209,6 +224,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
 
   const [showClaimForm, setShowClaimForm] = useState(false);
   const [claimForm, setClaimForm] = useState(createEmptyClaim());
+  const [duplicateName, setDuplicateName] = useState(null);
 
   // Preview / Import state
   const [excelPreview, setExcelPreview] = useState(null);
@@ -1345,7 +1361,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
     return targets.length;
   };
 
-  const addManualClaim = async () => {
+  const addManualClaim = async (skipDuplicate = false) => {
     try {
       setClaimLoading(true);
       setClaimError("");
@@ -1360,17 +1376,14 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         },
         {}
       );
-      const normalizeName = (value) =>
-        String(value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
-      const incomingNames = [
-        manualData["اسم صاحب المطالبة"],
-        manualData["الاسم"],
-        manualData.name,
-      ]
-        .map(normalizeName)
-        .filter(Boolean);
+      const rawName =
+        manualData["اسم صاحب المطالبة"] ||
+        manualData["الاسم"] ||
+        manualData.name ||
+        "";
+      const incomingName = normalizeArabicName(rawName);
 
-      if (incomingNames.length) {
+      if (incomingName && !skipDuplicate) {
         const { data: existingClaims, error: duplicateError } = await supabase
           .from("claims")
           .select("claimant_name,data");
@@ -1382,15 +1395,11 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
             row.data?.["الاسم"],
             row.data?.name,
           ]
-            .map(normalizeName)
-            .some((name) => name && incomingNames.includes(name))
+            .map(normalizeArabicName)
+            .some((name) => name === incomingName)
         );
-        if (
-          duplicate &&
-          !window.confirm(
-            "الاسم ده متكرر في المطالبات. اضغطي أوكيه عشان تكمل وهو متكرر."
-          )
-        ) {
+        if (duplicate) {
+          setDuplicateName(String(rawName).trim());
           return;
         }
       }
@@ -3009,6 +3018,48 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
           onUndoInstallment={handleUndoInstallment}
           canManage={canManageClaims(currentUser)}
         />
+      )}
+
+      {duplicateName && (
+        <div style={styles.modalOverlay}>
+          <div
+            style={{ ...styles.loginBox, width: "min(480px, 95%)" }}
+            role="alertdialog"
+            aria-label="اسم مكرر"
+          >
+            <div style={{ fontSize: 34, marginBottom: 8 }}>⚠️</div>
+            <h3 style={styles.loginTitle}>الاسم ده متكرر في المطالبات</h3>
+            <p style={{ ...styles.cardSub, lineHeight: 1.8 }}>
+              الاسم «<strong>{duplicateName}</strong>» موجود بالفعل في مطالبة
+              تانية. اضغطي «متابعة رغم التكرار» عشان تحفظي المطالبة الجديدة.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                gap: 10,
+                justifyContent: "flex-end",
+                marginTop: 20,
+              }}
+            >
+              <button
+                style={styles.secondaryButton}
+                onClick={() => setDuplicateName(null)}
+              >
+                إلغاء
+              </button>
+              <button
+                style={styles.primaryButton}
+                onClick={() => {
+                  const name = duplicateName;
+                  setDuplicateName(null);
+                  addManualClaim(true);
+                }}
+              >
+                متابعة رغم التكرار
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
