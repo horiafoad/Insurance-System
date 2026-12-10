@@ -79,7 +79,10 @@ export default function ClaimsPage({
     });
 
     return result.filter(
-      (key) => key !== "م" && key !== "رقم المطالبة"
+      (key) =>
+        key !== "م" &&
+        key !== "رقم المطالبة" &&
+        key !== "حالة السداد"
     );
   }, [allClaims]);
 
