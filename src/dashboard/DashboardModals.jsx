@@ -415,7 +415,7 @@ export function ClaimFormModal({
         </button>
         <button
           style={styles.primaryButton}
-          onClick={onSave}
+          onClick={() => onSave()}
           disabled={claimLoading}
         >
           {claimLoading ? "جاري الحفظ..." : "💾 حفظ المطالبة"}

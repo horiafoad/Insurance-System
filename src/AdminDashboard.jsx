@@ -1410,7 +1410,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         "";
       const incomingName = normalizeArabicName(rawName);
 
-      if (incomingName && !skipDuplicate) {
+      if (incomingName && skipDuplicate !== true) {
         const { data: existingClaims, error: duplicateError } = await supabase
           .from("claims")
           .select("claimant_name,data");
