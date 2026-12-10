@@ -1416,12 +1416,22 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         }
       }
 
+      const normalizeSheetGroup = (value) => {
+        const text = String(value || "").trim();
+        if (text === "خالى الطرف") return "خالي الطرف";
+        if (text === "جارى السداد") return "جاري السداد";
+        return text || "إضافة يدوية";
+      };
+      const sheetGroup = normalizeSheetGroup(paymentStatus || "إضافة يدوية");
       const { data: serialRows, error: serialError } = await supabase
         .from("claims")
-        .select("claim_number");
+        .select("sheet_name,claim_number");
       if (serialError) throw serialError;
       const maxSerial = (serialRows || []).reduce(
-        (max, row) => Math.max(max, Number(row.claim_number) || 0),
+        (max, row) =>
+          normalizeSheetGroup(row.sheet_name) === sheetGroup
+            ? Math.max(max, Number(row.claim_number) || 0)
+            : max,
         0
       );
       const claimNumber = String(maxSerial + 1);
@@ -1430,7 +1440,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         .from("claims")
         .insert({
           claim_number: claimNumber,
-          sheet_name: claimForm.sheetName.trim() || "إضافة يدوية",
+          sheet_name: sheetGroup,
           row_number: 0,
           data: manualData,
           payment_status: paymentStatus,
