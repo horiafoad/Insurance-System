@@ -1381,9 +1381,20 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         }
       }
 
+      const { data: serialRows, error: serialError } = await supabase
+        .from("claims")
+        .select("claim_number");
+      if (serialError) throw serialError;
+      const maxSerial = (serialRows || []).reduce(
+        (max, row) => Math.max(max, Number(row.claim_number) || 0),
+        0
+      );
+      const claimNumber = String(maxSerial + 1);
+
       const { data: created, error } = await supabase
         .from("claims")
         .insert({
+          claim_number: claimNumber,
           sheet_name: claimForm.sheetName.trim() || "إضافة يدوية",
           row_number: 0,
           data: manualData,
@@ -2893,7 +2904,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
           claimLoading={claimLoading}
           columns={Array.from(
             new Set(claims.flatMap((claim) => Object.keys(claim.data || {})))
-          ).filter((key) => key !== "م")}
+          ).filter((key) => key !== "م" && key !== "رقم المطالبة")}
           onDeleteColumn={deleteClaimColumnGlobally}
           onClose={() => setShowClaimForm(false)}
           onSave={addManualClaim}

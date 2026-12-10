@@ -79,7 +79,9 @@ export default function ClaimsPage({
       });
     });
 
-    return result.filter((key) => key !== "م");
+    return result.filter(
+      (key) => key !== "م" && key !== "رقم المطالبة"
+    );
   }, [allClaims]);
 
   const total = allClaims.length;
@@ -291,6 +293,7 @@ export default function ClaimsPage({
                 <table style={styles.table}>
                   <thead>
                     <tr>
+                      <th style={stickyTh}>رقم المطالبة</th>
                       {canManage && <th style={stickyTh}>حالة السداد</th>}
                       {canManage && <th style={stickyTh}>المتبقي</th>}
                       {columns.map((column) => (
@@ -304,6 +307,21 @@ export default function ClaimsPage({
                   <tbody>
                     {visibleClaims.slice(0, 300).map((claim) => (
                       <tr key={claim.id} style={styles.tr}>
+                        <td style={styles.td}>
+                          <span
+                            dir="ltr"
+                            style={{
+                              background: "#EEF2FF",
+                              color: "#3730A3",
+                              padding: "3px 10px",
+                              borderRadius: "8px",
+                              fontSize: "12px",
+                              fontWeight: "800",
+                            }}
+                          >
+                            {claim.claim_number ?? "—"}
+                          </span>
+                        </td>
                         {canManage && (
                           <td style={styles.td}>
                             <span
