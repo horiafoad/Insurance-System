@@ -48,7 +48,6 @@ export default function ClaimsPage({
   setSheetFilter,
   loading,
   error,
-  onImport,
   onAddManual,
   onDeleteClaim,
   onUpdateClaim,
@@ -174,7 +173,7 @@ export default function ClaimsPage({
         <div style={styles.claimsHeader} className="claims-header">
           <div>
             <h2 style={styles.cardTitle}>📋 قسم المطالبات</h2>
-            <p style={styles.cardSub}>إضافة وتعديل وحذف واستيراد ملفات المطالبات</p>
+            <p style={styles.cardSub}>إضافة وتعديل وحذف المطالبات</p>
           </div>
 
           <div style={styles.claimHeaderButtons}>
@@ -191,16 +190,6 @@ export default function ClaimsPage({
             <button style={styles.manualClaimButton} onClick={onAddManual}>
               ＋ إضافة مطالبة
             </button>
-
-            <label style={styles.excelButton}>
-              📥 استيراد ملف Excel
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                onChange={onImport}
-                style={{ display: "none" }}
-              />
-            </label>
           </div>
         </div>
 
@@ -497,7 +486,7 @@ export default function ClaimsPage({
           <div style={styles.emptyClaims}>
             <div style={styles.emptyIcon}>📋</div>
             <h3>لا توجد مطالبات حتى الآن</h3>
-            <p>يمكنك إضافة مطالبة يدويًا أو استيراد ملف Excel.</p>
+            <p>يمكنك إضافة مطالبة يدويًا.</p>
             <div style={styles.emptyClaimButtons}>
               <button
                 style={styles.manualClaimButtonLarge}
@@ -505,15 +494,6 @@ export default function ClaimsPage({
               >
                 ＋ إضافة مطالبة يدويًا
               </button>
-              <label style={styles.excelButtonLarge}>
-                📥 اختيار ملف Excel
-                <input
-                  type="file"
-                  accept=".xlsx,.xls"
-                  onChange={onImport}
-                  style={{ display: "none" }}
-                />
-              </label>
             </div>
           </div>
         )}

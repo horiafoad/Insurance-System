@@ -2636,7 +2636,6 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
               setSheetFilter={setClaimSheetFilter}
               loading={claimLoading}
               error={claimError}
-              onImport={importClaimsExcel}
               onAddManual={() => {
                 setClaimForm(createEmptyClaim());
                 setShowClaimForm(true);
