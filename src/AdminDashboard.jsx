@@ -1359,6 +1359,41 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         },
         {}
       );
+      const normalizeName = (value) =>
+        String(value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+      const incomingNames = [
+        manualData["اسم صاحب المطالبة"],
+        manualData["الاسم"],
+        manualData.name,
+      ]
+        .map(normalizeName)
+        .filter(Boolean);
+
+      if (incomingNames.length) {
+        const { data: existingClaims, error: duplicateError } = await supabase
+          .from("claims")
+          .select("claimant_name,data");
+        if (duplicateError) throw duplicateError;
+        const duplicate = (existingClaims || []).some((row) =>
+          [
+            row.claimant_name,
+            row.data?.["اسم صاحب المطالبة"],
+            row.data?.["الاسم"],
+            row.data?.name,
+          ]
+            .map(normalizeName)
+            .some((name) => name && incomingNames.includes(name))
+        );
+        if (
+          duplicate &&
+          !window.confirm(
+            "الاسم ده متكرر في المطالبات. اضغطي أوكيه عشان تكمل وهو متكرر."
+          )
+        ) {
+          return;
+        }
+      }
+
       const paymentStatus = claimForm.paymentStatus || null;
       const totalAmount = extractTotalAmount(manualData);
       const installmentValues = [0, 1, 2, 3].map(
