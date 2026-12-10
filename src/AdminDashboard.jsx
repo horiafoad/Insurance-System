@@ -98,6 +98,29 @@ import {
   getClaimSummary,
 } from "./services/claimInstallmentsService";
 
+function nameSimilarity(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const longest = Math.max(a.length, b.length);
+  const shortest = Math.min(a.length, b.length);
+  if (shortest >= 5 && (a.includes(b) || b.includes(a))) return 0.92;
+  if (longest - shortest > Math.max(2, Math.ceil(longest * 0.25))) return 0;
+
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+    previous = current;
+  }
+  return 1 - previous[b.length] / longest;
+}
+
 /* توحيد أسماء المطالبات قبل مقارنة التكرار (أ/إ/آ، ة/ه، التشكيل...). */
 function normalizeArabicName(value) {
   return String(value ?? "")
@@ -225,7 +248,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
 
   const [showClaimForm, setShowClaimForm] = useState(false);
   const [claimForm, setClaimForm] = useState(createEmptyClaim());
-  const [duplicateName, setDuplicateName] = useState(null);
+  const [duplicateInfo, setDuplicateInfo] = useState(null);
 
   // Preview / Import state
   const [excelPreview, setExcelPreview] = useState(null);
@@ -1392,18 +1415,34 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
           .from("claims")
           .select("claimant_name,data");
         if (duplicateError) throw duplicateError;
-        const duplicate = (existingClaims || []).some((row) =>
-          [
+
+        const known = new Map();
+        for (const row of existingClaims || []) {
+          for (const value of [
             row.claimant_name,
             row.data?.["اسم صاحب المطالبة"],
             row.data?.["الاسم"],
             row.data?.name,
-          ]
-            .map(normalizeArabicName)
-            .some((name) => name === incomingName)
-        );
-        if (duplicate) {
-          setDuplicateName(String(rawName).trim());
+          ]) {
+            const normalized = normalizeArabicName(value);
+            if (normalized && !known.has(normalized)) {
+              known.set(normalized, String(value).trim());
+            }
+          }
+        }
+
+        const exact = known.has(incomingName);
+        const similar = [...known.entries()]
+          .filter(([normalized]) => nameSimilarity(normalized, incomingName) >= 0.75)
+          .slice(0, 5)
+          .map(([, original]) => original);
+
+        if (exact || similar.length) {
+          setDuplicateInfo({
+            name: String(rawName).trim(),
+            exact,
+            matches: similar,
+          });
           return;
         }
       }
@@ -3032,19 +3071,42 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         />
       )}
 
-      {duplicateName && (
+      {duplicateInfo && (
         <div style={styles.modalOverlay}>
           <div
-            style={{ ...styles.loginBox, width: "min(480px, 95%)" }}
+            style={{ ...styles.loginBox, width: "min(520px, 95%)" }}
             role="alertdialog"
             aria-label="اسم مكرر"
           >
             <div style={{ fontSize: 34, marginBottom: 8 }}>⚠️</div>
-            <h3 style={styles.loginTitle}>الاسم ده متكرر في المطالبات</h3>
+            <h3 style={styles.loginTitle}>
+              {duplicateInfo.exact
+                ? "الاسم ده متكرر في المطالبات"
+                : "فيه اسم شبيه بالاسم ده"}
+            </h3>
             <p style={{ ...styles.cardSub, lineHeight: 1.8 }}>
-              الاسم «<strong>{duplicateName}</strong>» موجود بالفعل في مطالبة
-              تانية. اضغطي «متابعة رغم التكرار» عشان تحفظي المطالبة الجديدة.
+              الاسم «<strong>{duplicateInfo.name}</strong>»{" "}
+              {duplicateInfo.exact
+                ? "موجود بالفعل في مطالبة تانية."
+                : "قريب جدًا من أسماء موجودة في المطالبات."}
             </p>
+            {duplicateInfo.matches.length > 0 && (
+              <div
+                style={{
+                  ...styles.infoBox,
+                  marginTop: 10,
+                  maxHeight: 160,
+                  overflowY: "auto",
+                }}
+              >
+                <strong>الأسماء الموجودة:</strong>
+                <ul style={{ margin: "6px 0 0", paddingRight: 18 }}>
+                  {duplicateInfo.matches.map((match, index) => (
+                    <li key={index}>{match}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div
               style={{
                 display: "flex",
@@ -3055,15 +3117,14 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
             >
               <button
                 style={styles.secondaryButton}
-                onClick={() => setDuplicateName(null)}
+                onClick={() => setDuplicateInfo(null)}
               >
                 إلغاء
               </button>
               <button
                 style={styles.primaryButton}
                 onClick={() => {
-                  const name = duplicateName;
-                  setDuplicateName(null);
+                  setDuplicateInfo(null);
                   addManualClaim(true);
                 }}
               >
