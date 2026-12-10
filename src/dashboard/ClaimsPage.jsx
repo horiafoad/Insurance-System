@@ -291,9 +291,7 @@ export default function ClaimsPage({
                 <table style={styles.table}>
                   <thead>
                     <tr>
-                      {canManage && <th style={stickyTh}>التصنيف</th>}
                       {canManage && <th style={stickyTh}>حالة السداد</th>}
-                      <th style={stickyTh}>رقم الصف</th>
                       {canManage && <th style={stickyTh}>المتبقي</th>}
                       {columns.map((column) => (
                         <th key={column} style={stickyTh}>
@@ -306,20 +304,6 @@ export default function ClaimsPage({
                   <tbody>
                     {visibleClaims.slice(0, 300).map((claim) => (
                       <tr key={claim.id} style={styles.tr}>
-                        {canManage && <td style={styles.td}>
-                          <span
-                            style={{
-                              background: "#EFF6FF",
-                              color: "#1D4ED8",
-                              padding: "2px 8px",
-                              borderRadius: "6px",
-                              fontSize: "12px",
-                              fontWeight: "600",
-                            }}
-                          >
-                            {claim.sheet_name}
-                          </span>
-                        </td>}
                         {canManage && (
                           <td style={styles.td}>
                             <span
@@ -357,9 +341,6 @@ export default function ClaimsPage({
                             </span>
                           </td>
                         )}
-                        <td style={styles.td}>
-                          {claim.row_number === 0 ? "يدوي" : claim.row_number}
-                        </td>
                         {canManage && (
                           <td style={styles.td}>
                             {formatAmount(claim.remaining_amount)}
