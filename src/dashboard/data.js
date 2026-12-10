@@ -209,7 +209,6 @@ export const createEmptyTask = () => ({
 
 export const createEmptyClaim = () => ({
   sheetName: "إضافة يدوية",
-  paymentStatus: "",
   installmentAmounts: ["", "", "", ""],
   extraData: {},
   hiddenColumns: [],

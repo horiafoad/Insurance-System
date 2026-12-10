@@ -86,6 +86,7 @@ import {
 } from "./services/claimDocumentsService";
 import {
   extractTotalAmount,
+  normalizePaymentStatus,
   startPayment as startClaimPayment,
   payInstallment as payClaimInstallment,
   undoInstallmentPayment,
@@ -1394,7 +1395,8 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         }
       }
 
-      const paymentStatus = claimForm.paymentStatus || null;
+      const paymentStatus =
+        normalizePaymentStatus(manualData["حالة السداد"]) || null;
       const totalAmount = extractTotalAmount(manualData);
       const installmentValues = [0, 1, 2, 3].map(
         (index) => Number(claimForm.installmentAmounts?.[index]) || 0
@@ -2948,12 +2950,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
           claimLoading={claimLoading}
           columns={Array.from(
             new Set(claims.flatMap((claim) => Object.keys(claim.data || {})))
-          ).filter(
-            (key) =>
-              key !== "م" &&
-              key !== "رقم المطالبة" &&
-              key !== "حالة السداد"
-          )}
+          ).filter((key) => key !== "م" && key !== "رقم المطالبة")}
           onDeleteColumn={deleteClaimColumnGlobally}
           onClose={() => setShowClaimForm(false)}
           onSave={addManualClaim}
