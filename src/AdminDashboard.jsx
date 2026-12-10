@@ -3072,7 +3072,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
       )}
 
       {duplicateInfo && (
-        <div style={styles.modalOverlay}>
+        <div style={{ ...styles.overlay, zIndex: 4000 }}>
           <div
             style={{ ...styles.loginBox, width: "min(520px, 95%)" }}
             role="alertdialog"
