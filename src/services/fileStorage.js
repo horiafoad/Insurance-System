@@ -1045,8 +1045,26 @@ export async function openFile(input, options = {}) {
     return { ok: true, provider: ref.provider, url };
   }
 
+  // نفتح التبويب فورًا أثناء ضغطة المستخدم، قبل أي انتظار للشبكة،
+  // وإلا يمنعه المتصفح كـ popup بعد انتهاء user activation.
+  let popup = null;
+  try {
+    popup = window.open("", "_blank");
+    if (popup) popup.opener = null;
+  } catch {
+    popup = null;
+  }
+
   const url = await getFileUrl(ref, options);
-  if (!url) throw new Error("تعذر الحصول على رابط الملف.");
+  if (!url) {
+    if (popup) popup.close();
+    throw new Error("تعذر الحصول على رابط الملف.");
+  }
+  if (popup) {
+    popup.location.href = url;
+    return { ok: true, provider: ref.provider, url };
+  }
+
   const link = document.createElement("a");
   link.href = url;
   link.target = "_blank";
