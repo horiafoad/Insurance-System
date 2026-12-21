@@ -101,6 +101,25 @@ function requiredFieldError(serviceType: string, next: Record<string, unknown>) 
   return null;
 }
 
+const USER_TO_EMPLOYEE: Record<string, string> = {
+  horia: "حورية فؤاد",
+  abdullah: "عبد الله السعيد",
+  "عبد الله": "عبد الله السعيد",
+  safaa: "صفاء عبد الوهاب",
+  yassmen: "ياسمين عبد الوهاب",
+  yasmine: "ياسمين عبد الوهاب",
+  amany: "أماني صلاح",
+  gehad: "جهاد عاطف",
+};
+
+function employeeNameForClaims(claims: {
+  username?: string;
+  permissions?: string[] | null;
+}): string {
+  const username = String(claims.username || "").trim();
+  return USER_TO_EMPLOYEE[username.toLowerCase()] || username || "";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -218,6 +237,7 @@ Deno.serve(async (req) => {
     }
     patch.status = newStatus;
     nextRow.status = newStatus;
+    patch.assigned_to = employeeNameForClaims(claims);
   } else {
     nextRow.status = current.status;
   }

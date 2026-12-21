@@ -9,7 +9,7 @@ import {
 import { FileAnchor, FileDownloadLink } from "../components/FileLink";
 import { useRealtimeSync } from "../utils/realtimeSync";
 import { autoLinkFacultySources } from "../services/facultyAutoLinkService";
-import { EMPLOYEE_NAMES } from "./employees";
+import { EMPLOYEE_NAMES, employeeNameForUser } from "./employees";
 import * as XLSX from "xlsx";
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -123,7 +123,7 @@ function getIssueClientName(issue) {
   );
 }
 
-export default function IssuesManagementPage() {
+export default function IssuesManagementPage({ currentUser }) {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -142,7 +142,9 @@ export default function IssuesManagementPage() {
   const [caseNet, setCaseNet] = useState("");
   const [casePayStatus, setCasePayStatus] = useState("");
   const [casePayDate, setCasePayDate] = useState("");
-  const [caseAssignedTo, setCaseAssignedTo] = useState("");
+  const [caseAssignedTo, setCaseAssignedTo] = useState(
+    employeeNameForUser(currentUser)
+  );
   const [pdfUploading, setPdfUploading] = useState(false);
 
   const [search, setSearch] = useState("");
@@ -564,7 +566,8 @@ export default function IssuesManagementPage() {
           case_number: caseNumber,
           case_title: caseTitle,
           case_description: caseDescription,
-          assigned_to: caseAssignedTo || null,
+          assigned_to:
+            caseAssignedTo || employeeNameForUser(currentUser) || null,
           case_type: "individual",
           file_type: "pdf",
           file_url: uploaded.url,
@@ -617,7 +620,7 @@ export default function IssuesManagementPage() {
       setCaseNet("");
       setCasePayStatus("");
       setCasePayDate("");
-      setCaseAssignedTo("");
+      setCaseAssignedTo(employeeNameForUser(currentUser));
       loadIssues();
     } catch (err) {
       setError("فشل رفع ملف PDF: " + err.message);

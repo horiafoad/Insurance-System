@@ -11,6 +11,7 @@ import {
   mapTaskToDatabase,
 } from "./dashboard/data";
 import Sidebar from "./dashboard/Sidebar";
+import { employeeNameForUser } from "./dashboard/employees";
 import HomeView from "./dashboard/HomeView";
 import DailyView from "./dashboard/DailyView";
 import ClaimsPage from "./dashboard/ClaimsPage";
@@ -1497,7 +1498,8 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         .from("claims")
         .insert({
           claim_number: claimNumber,
-          assigned_to: claimForm.assignedTo || null,
+          assigned_to:
+            claimForm.assignedTo || employeeNameForUser(currentUser) || null,
           sheet_name: sheetGroup,
           row_number: 0,
           data: manualData,
@@ -2741,7 +2743,10 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
               loading={claimLoading}
               error={claimError}
               onAddManual={() => {
-                setClaimForm(createEmptyClaim());
+                setClaimForm({
+                  ...createEmptyClaim(),
+                  assignedTo: employeeNameForUser(currentUser),
+                });
                 setShowClaimForm(true);
               }}
               onDeleteClaim={deleteClaim}
@@ -2778,7 +2783,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
 
         {activeMenu === "issues_management" &&
           canAccessMenu(currentUser, "issues_management") && (
-            <IssuesManagementPage />
+            <IssuesManagementPage currentUser={currentUser} />
           )}
 
         {activeMenu === "connection_test" &&
