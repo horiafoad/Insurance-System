@@ -370,7 +370,20 @@ async function callBackend(action, payload = {}) {
 
 /** يحوّل مسارًا نسبيًا من الخادم إلى عنوان كامل عبر البوابة. */
 function asuGatewayUrl(pathOrUrl) {
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  if (/^https?:\/\//i.test(pathOrUrl)) {
+    try {
+      const parsed = new URL(pathOrUrl);
+      const gateway = new URL(ASU_GATEWAY);
+      // أي رابط داخلي/محلي من البوابة يُعاد توجيهه عبر نطاق البوابة العام،
+      // لأن المتصفح لا يستطيع الوصول لعناوين مثل 127.0.0.1 أو http داخل https.
+      if (parsed.host !== gateway.host) {
+        return `${ASU_GATEWAY}${parsed.pathname}${parsed.search}`;
+      }
+      return parsed.href;
+    } catch {
+      return pathOrUrl;
+    }
+  }
   return `${ASU_GATEWAY}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
 }
 
@@ -592,7 +605,10 @@ async function uploadViaAsu(bucket, path, body, { contentType, upsert }) {
       body,
     });
   } catch {
-    throw gatewayUnavailableError("storage gateway unreachable (upload)");
+    const target = /^https?:\/\//i.test(String(o?.url || ""))
+      ? new URL(o.url).host
+      : "gateway";
+    throw gatewayUnavailableError(`storage gateway unreachable (upload to ${target})`);
   }
   if (res.status === 502 || res.status === 503 || res.status === 504) {
     throw gatewayUnavailableError(`storage gateway offline (${res.status})`);
