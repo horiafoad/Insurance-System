@@ -9,6 +9,8 @@ export default function DepartmentOrgChart() {
   const [rows, setRows] = useState([]);
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState({ job_title: "", responsibilities: "" });
+  const [showAdd, setShowAdd] = useState(false);
+  const [newRow, setNewRow] = useState({ employee_name: "", job_title: "", responsibilities: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -74,6 +76,51 @@ export default function DepartmentOrgChart() {
     }
   };
 
+  const saveNew = async () => {
+    if (!newRow.employee_name.trim()) {
+      setError("اكتبي اسم الموظف أولًا.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const { data, error: saveError } = await supabase
+        .from("department_org")
+        .insert({
+          employee_name: newRow.employee_name.trim(),
+          job_title: newRow.job_title.trim(),
+          responsibilities: newRow.responsibilities.trim(),
+          updated_at: new Date().toISOString(),
+        })
+        .select("employee_name,job_title,responsibilities")
+        .single();
+      if (saveError) throw saveError;
+      setRows((current) => [...current, data]);
+      setNewRow({ employee_name: "", job_title: "", responsibilities: "" });
+      setShowAdd(false);
+    } catch (err) {
+      setError("تعذرت الإضافة: " + err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (employeeName) => {
+    if (!window.confirm(`حذف «${employeeName}» من الهيكل التنظيمي؟`)) return;
+    setError("");
+    const { error: deleteError } = await supabase
+      .from("department_org")
+      .delete()
+      .eq("employee_name", employeeName);
+    if (deleteError) {
+      setError("تعذر الحذف: " + deleteError.message);
+      return;
+    }
+    setRows((current) =>
+      current.filter((row) => row.employee_name !== employeeName)
+    );
+  };
+
   const people = rows.length
     ? rows
     : EMPLOYEES.map((employee) => ({
@@ -90,6 +137,9 @@ export default function DepartmentOrgChart() {
           <h2 style={styles.cardTitle}>🏛️ من يعمل ماذا في القسم</h2>
           <p style={styles.cardSub}>هيكل تنظيمي يوضّح مسؤولية كل موظف — يمكن تعديل الوظيفة والمهام مباشرة.</p>
         </div>
+        <button style={styles.primaryButton} onClick={() => setShowAdd(true)}>
+          ＋ إضافة موظف
+        </button>
       </div>
 
       {error && <div style={styles.errorBox}>{error}</div>}
@@ -187,12 +237,75 @@ export default function DepartmentOrgChart() {
                   >
                     ✏️ تعديل
                   </button>
+                  <button
+                    style={{
+                      ...styles.viewButton,
+                      background: "#FEE2E2",
+                      color: "#B91C1C",
+                      marginRight: 6,
+                    }}
+                    onClick={() => remove(row.employee_name)}
+                  >
+                    🗑️ حذف
+                  </button>
                 </div>
               )}
             </div>
           );
         })}
       </div>
+
+      {showAdd && (
+        <div style={styles.overlay}>
+          <div style={{ ...styles.loginBox, width: "min(520px,95%)" }}>
+            <button style={styles.closeButton} onClick={() => setShowAdd(false)}>
+              ×
+            </button>
+            <h3 style={styles.loginTitle}>＋ إضافة موظف للهيكل التنظيمي</h3>
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>
+              اسم الموظف
+            </label>
+            <input
+              value={newRow.employee_name}
+              onChange={(e) =>
+                setNewRow((prev) => ({ ...prev, employee_name: e.target.value }))
+              }
+              style={styles.input}
+              placeholder="مثال: محمد أحمد"
+            />
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>
+              الوظيفة
+            </label>
+            <input
+              value={newRow.job_title}
+              onChange={(e) =>
+                setNewRow((prev) => ({ ...prev, job_title: e.target.value }))
+              }
+              style={styles.input}
+              placeholder="مثال: مسؤول أرشيف"
+            />
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>
+              مسؤول عن
+            </label>
+            <textarea
+              value={newRow.responsibilities}
+              onChange={(e) =>
+                setNewRow((prev) => ({ ...prev, responsibilities: e.target.value }))
+              }
+              style={{ ...styles.input, minHeight: 90, resize: "vertical" }}
+              placeholder="المهام والمسؤوليات"
+            />
+            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+              <button style={styles.primaryButton} onClick={saveNew} disabled={saving}>
+                {saving ? "جاري الحفظ..." : "💾 حفظ"}
+              </button>
+              <button style={styles.secondaryButton} onClick={() => setShowAdd(false)}>
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

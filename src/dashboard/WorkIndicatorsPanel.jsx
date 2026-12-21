@@ -26,6 +26,7 @@ export default function WorkIndicatorsPanel() {
   const [claims, setClaims] = useState([]);
   const [issues, setIssues] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [orgRows, setOrgRows] = useState([]);
   const [selectedName, setSelectedName] = useState(EMPLOYEES[0].name);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -34,18 +35,20 @@ export default function WorkIndicatorsPanel() {
     let cancelled = false;
     (async () => {
       try {
-        const [claimResult, issueResult, requestResult] = await Promise.all([
+        const [claimResult, issueResult, requestResult, orgResult] = await Promise.all([
           supabase.from("claims").select("id,claim_number,assigned_to,payment_status,sheet_name,data"),
           supabase.from("issues").select("id,case_number,case_title,assigned_to,payment_status"),
           supabase.from("service_requests").select("id,assigned_to,status,notes"),
+          supabase.from("department_org").select("employee_name,job_title"),
         ]);
         const firstError =
-          claimResult.error || issueResult.error || requestResult.error;
+          claimResult.error || issueResult.error || requestResult.error || orgResult.error;
         if (firstError) throw firstError;
         if (cancelled) return;
         setClaims(claimResult.data || []);
         setIssues(issueResult.data || []);
         setRequests(requestResult.data || []);
+        setOrgRows(orgResult.data || []);
       } catch (err) {
         if (!cancelled) setError("تعذر تحميل مؤشرات العمل: " + err.message);
       } finally {
@@ -98,16 +101,28 @@ export default function WorkIndicatorsPanel() {
     return result;
   }, [claims, issues, requests]);
 
+  const employees = useMemo(
+    () =>
+      orgRows.length
+        ? orgRows.map((row, index) => ({
+            id: index + 1,
+            name: row.employee_name,
+            job: row.job_title || "—",
+          }))
+        : EMPLOYEES,
+    [orgRows]
+  );
+
   const ranking = useMemo(
     () =>
-      EMPLOYEES.map((employee) => {
+      employees.map((employee) => {
         const mine = items.filter((item) => item.assigned === employee.name);
         const done = mine.filter((item) => item.done).length;
         const active = mine.filter((item) => item.active).length;
         const rate = mine.length ? Math.round((done / mine.length) * 100) : 0;
         return { ...employee, total: mine.length, done, active, rate };
       }).sort((a, b) => b.rate - a.rate || b.total - a.total),
-    [items]
+    [items, employees]
   );
 
   const selected = ranking.find((row) => row.name === selectedName) || ranking[0];
