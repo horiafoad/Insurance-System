@@ -399,33 +399,22 @@ function gatewayUnavailableError(message) {
 
 async function callAsuBackend(action, payload = {}) {
   if (!ASU_GATEWAY) throw gatewayUnavailableError("storage gateway not configured");
-  let res;
-  try {
-    res = await fetch(`${ASU_GATEWAY}/v1`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...sessionHeaders(),
-      },
-      body: JSON.stringify({ action, ...payload }),
-    });
-  } catch {
-    // فشل الشبكة/النفق تمامًا — البوابة غير متاحة
-    throw gatewayUnavailableError("storage gateway unreachable");
+  // المتصفح لا يصل إلى نطاق البوابة مباشرة (شبكة/عناوين داخلية) — نمرّ عبر دالة الحافة.
+  const { data, error } = await supabase.functions.invoke("storage-gateway", {
+    headers: sessionHeaders(),
+    body: { action: "call", payload: { action, ...payload } },
+  });
+  const status = Number(error?.context?.status || 0);
+  if (error) {
+    if (status >= 500) {
+      throw gatewayUnavailableError(`storage gateway offline (${status})`);
+    }
+    throw new Error(
+      (data && data.error) || error.message || `storage gateway error (${status})`
+    );
   }
-  if (res.status === 502 || res.status === 503 || res.status === 504) {
-    throw gatewayUnavailableError(`storage gateway offline (${res.status})`);
-  }
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
-  }
-  if (!res.ok || !data || !data.ok) {
-    const err = new Error((data && data.error) || `storage gateway error (${res.status})`);
-    err.status = res.status;
-    throw err;
+  if (!data || !data.ok) {
+    throw new Error((data && data.error) || "storage gateway error");
   }
   return data;
 }
@@ -591,38 +580,35 @@ async function uploadViaAsu(bucket, path, body, { contentType, upsert }) {
   const key = `${bucket}/${path}`;
   const ticket = await callAsuBackend("upload_ticket", { key, contentType });
 
-  const headers = {
-    "content-type": contentType,
-    ...sessionHeaders(),
-  };
-  if (!upsert) headers["if-none-match"] = "*";
-
-  let res;
-  try {
-    res = await fetch(asuGatewayUrl(ticket.url), {
-      method: "PUT",
-      headers,
-      body,
-    });
-  } catch {
-    const target = /^https?:\/\//i.test(String(o?.url || ""))
-      ? new URL(o.url).host
-      : "gateway";
-    throw gatewayUnavailableError(`storage gateway unreachable (upload to ${target})`);
+  const bodyBase64 = await fileToBase64(body);
+  const { data, error } = await supabase.functions.invoke("storage-gateway", {
+    headers: sessionHeaders(),
+    body: {
+      action: "put",
+      url: asuGatewayUrl(ticket.url),
+      contentType,
+      bodyBase64,
+      upsert,
+    },
+  });
+  const status = Number(error?.context?.status || 0);
+  if (error) {
+    if (status >= 500) {
+      throw gatewayUnavailableError(`storage gateway offline (${status})`);
+    }
+    throw new Error(
+      (data && data.error) ||
+        error.message ||
+        `ASU storage upload failed (${status})`
+    );
   }
-  if (res.status === 502 || res.status === 503 || res.status === 504) {
-    throw gatewayUnavailableError(`storage gateway offline (${res.status})`);
-  }
-
-  if (!res.ok) {
-    if (res.status === 412) {
+  if (!data || !data.ok) {
+    if (data?.error === "Storage object already exists") {
       const err = new Error("Storage object already exists");
       err.code = "23505";
       throw err;
     }
-    const err = new Error(`ASU storage upload failed (${res.status})`);
-    err.status = res.status;
-    throw err;
+    throw new Error(data?.error || "ASU storage upload failed");
   }
 
   return {
