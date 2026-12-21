@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabaseClient";
+import DepartmentOrgChart from "./DepartmentOrgChart";
 import { Modal } from "./ui";
 import { useRealtimeSync, applyRowChange } from "../utils/realtimeSync";
 
@@ -648,6 +649,8 @@ export default function OrgStructurePage() {
       `}</style>
 
       {toast && <div style={toastStyle}>{toast}</div>}
+
+      <DepartmentOrgChart />
 
       <div style={pageCard}>
         <div
