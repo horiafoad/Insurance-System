@@ -1497,6 +1497,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         .from("claims")
         .insert({
           claim_number: claimNumber,
+          assigned_to: claimForm.assignedTo || null,
           sheet_name: sheetGroup,
           row_number: 0,
           data: manualData,
@@ -1609,7 +1610,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
     }
   };
 
-  const updateClaim = async (claimId, data, sheetName) => {
+  const updateClaim = async (claimId, data, sheetName, assignedTo) => {
     try {
       setClaimLoading(true);
       setClaimError("");
@@ -1619,6 +1620,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
         .update({
           sheet_name: sheetName || "بدون شيت",
           data: data || {},
+          assigned_to: assignedTo || null,
         })
         .eq("id", claimId);
 

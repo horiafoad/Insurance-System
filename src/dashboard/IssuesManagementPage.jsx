@@ -9,6 +9,7 @@ import {
 import { FileAnchor, FileDownloadLink } from "../components/FileLink";
 import { useRealtimeSync } from "../utils/realtimeSync";
 import { autoLinkFacultySources } from "../services/facultyAutoLinkService";
+import { EMPLOYEE_NAMES } from "./employees";
 import * as XLSX from "xlsx";
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -141,6 +142,7 @@ export default function IssuesManagementPage() {
   const [caseNet, setCaseNet] = useState("");
   const [casePayStatus, setCasePayStatus] = useState("");
   const [casePayDate, setCasePayDate] = useState("");
+  const [caseAssignedTo, setCaseAssignedTo] = useState("");
   const [pdfUploading, setPdfUploading] = useState(false);
 
   const [search, setSearch] = useState("");
@@ -562,6 +564,7 @@ export default function IssuesManagementPage() {
           case_number: caseNumber,
           case_title: caseTitle,
           case_description: caseDescription,
+          assigned_to: caseAssignedTo || null,
           case_type: "individual",
           file_type: "pdf",
           file_url: uploaded.url,
@@ -614,6 +617,7 @@ export default function IssuesManagementPage() {
       setCaseNet("");
       setCasePayStatus("");
       setCasePayDate("");
+      setCaseAssignedTo("");
       loadIssues();
     } catch (err) {
       setError("فشل رفع ملف PDF: " + err.message);
@@ -1827,6 +1831,21 @@ export default function IssuesManagementPage() {
                     style={styles.input}
                     required
                   />
+                </div>
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>الموظف المسؤول</label>
+                  <select
+                    value={caseAssignedTo}
+                    onChange={(e) => setCaseAssignedTo(e.target.value)}
+                    style={styles.input}
+                  >
+                    <option value="">بدون تحديد</option>
+                    {EMPLOYEE_NAMES.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

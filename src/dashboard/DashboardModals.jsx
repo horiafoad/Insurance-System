@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { styles } from "./styles";
 import { STATUS, TASK_TYPES, getType, PROTECTED_CLAIM_DATA_KEYS } from "./data";
+import { EMPLOYEE_NAMES } from "./employees";
 import { Detail, Field, Modal, StatusBadge } from "./ui";
 
 export function TaskFormModal({
@@ -187,6 +188,28 @@ export function ClaimFormModal({
         <div>
           <strong>إضافة مطالبة جديدة</strong>
         </div>
+      </div>
+
+      <div style={{ marginBottom: 18 }}>
+        <Field label="الموظف المسؤول">
+          <select
+            value={claimForm.assignedTo || ""}
+            onChange={(e) =>
+              setClaimForm((prev) => ({
+                ...prev,
+                assignedTo: e.target.value,
+              }))
+            }
+            style={styles.input}
+          >
+            <option value="">بدون تحديد</option>
+            {EMPLOYEE_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
       </div>
 
       {extraColumns.length > 0 && (

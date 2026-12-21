@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { styles } from "./styles";
+import { EMPLOYEE_NAMES } from "./employees";
 import { ClaimStat, EmptyState } from "./ui";
 
 const formatAmount = (value) =>
@@ -148,6 +149,7 @@ export default function ClaimsPage({
     setEditFormData({
       sheet_name: claim.sheet_name || "",
       data: { ...(claim.data || {}) },
+      assigned_to: claim.assigned_to || "",
     });
   };
 
@@ -155,7 +157,12 @@ export default function ClaimsPage({
     e.preventDefault();
     if (!editingClaim) return;
     if (onUpdateClaim) {
-      onUpdateClaim(editingClaim.id, editFormData.data, editFormData.sheet_name);
+      onUpdateClaim(
+        editingClaim.id,
+        editFormData.data,
+        editFormData.sheet_name,
+        editFormData.assigned_to
+      );
     }
     setEditingClaim(null);
   };
@@ -286,6 +293,7 @@ export default function ClaimsPage({
                   <thead>
                     <tr>
                       <th style={stickyTh}>رقم المطالبة</th>
+                      <th style={stickyTh}>المسؤول</th>
                       {canManage && <th style={stickyTh}>حالة السداد</th>}
                       {canManage && <th style={stickyTh}>المتبقي</th>}
                       {columns.map((column) => (
@@ -314,6 +322,7 @@ export default function ClaimsPage({
                             {claim.claim_number ?? "—"}
                           </span>
                         </td>
+                        <td style={styles.td}>{claim.assigned_to || "—"}</td>
                         {canManage && (
                           <td style={styles.td}>
                             <span
@@ -605,6 +614,29 @@ export default function ClaimsPage({
                   style={styles.input}
                   required
                 />
+              </div>
+
+              <div style={{ marginBottom: "12px", textAlign: "right" }}>
+                <label style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px", display: "block" }}>
+                  الموظف المسؤول
+                </label>
+                <select
+                  value={editFormData.assigned_to || ""}
+                  onChange={(e) =>
+                    setEditFormData((prev) => ({
+                      ...prev,
+                      assigned_to: e.target.value,
+                    }))
+                  }
+                  style={styles.input}
+                >
+                  <option value="">بدون تحديد</option>
+                  {EMPLOYEE_NAMES.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div style={{ maxHeight: "320px", overflowY: "auto", paddingRight: "4px" }}>

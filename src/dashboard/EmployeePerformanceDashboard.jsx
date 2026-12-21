@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { styles } from "./styles";
 import { supabase } from "../supabaseClient";
 import { useRealtimeSync, applyRowChange } from "../utils/realtimeSync";
+import WorkIndicatorsPanel from "./WorkIndicatorsPanel";
 
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const EMPLOYEES = [
@@ -122,6 +123,7 @@ export default function EmployeePerformanceDashboard() {
   const exportExcel = () => { const rows = ranking.map((row, index) => ({ الترتيب: index + 1, الموظف: row.name, الوظيفة: row.job, "التقييم العام": `${row.overall}%`, "الكفاءة الرقمية": `${row.values.digital}%`, "جودة العمل": `${row.values.quality}%`, "خدمات المكتب": `${row.values.office}%`, الالتزام: `${row.values.discipline}%`, التطوير: `${row.values.initiative}%`, المستوى: scoreStyle(row.overall).grade })); const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "مقارنة الموظفين"); XLSX.writeFile(workbook, "تقرير-تقييم-الموظفين.xlsx"); };
   const kpis = AXES.map((axis) => ({ ...axis, value: selectedValues[axis.key] }));
   return <div dir="rtl">
+    <WorkIndicatorsPanel />
     <div style={styles.card}>
       <div style={styles.cardHeader}><div><div style={styles.breadcrumb}>قسم الاستحقاقات / تقييم الأداء</div><h2 style={styles.cardTitle}>📊 تقييم الأداء الإلكتروني وخدمات المكتب</h2><p style={styles.cardSub}>لوحة قياس مؤسسية متوافقة مع مبادئ ISO 9001 وCSAT وSLA</p></div><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button style={styles.primaryButton} onClick={() => window.print()}>🖨️ طباعة التقرير</button><button style={styles.secondaryButton} onClick={() => window.print()}>📄 تصدير PDF</button><button style={styles.excelButton} onClick={exportExcel}>📊 تصدير Excel</button></div></div>
       {error && <div style={styles.errorBox}>{error}</div>}
