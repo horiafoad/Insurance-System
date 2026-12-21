@@ -57,6 +57,7 @@ export default function ClaimsPage({
   onPayInstallment,
   onSettleClaim,
   onOpenDetails,
+  onAttachPdf,
   canManage = false,
 }) {
   const [editingClaim, setEditingClaim] = useState(null);
@@ -394,6 +395,36 @@ export default function ClaimsPage({
                                 >
                                   {claim.pdf_url ? "📄 PDF/تفاصيل" : "🧾 تفاصيل"}
                                 </button>
+                              )}
+                              {onAttachPdf && (
+                                <label
+                                  style={{
+                                    ...styles.viewButton,
+                                    background: claim.pdf_url ? "#FEF3C7" : "#F5F3FF",
+                                    color: claim.pdf_url ? "#92400E" : "#6D28D9",
+                                    borderColor: claim.pdf_url ? "#FDE68A" : "#DDD6FE",
+                                    ...actionButtonStyle,
+                                    cursor: "pointer",
+                                  }}
+                                  title="رفع أو استبدال PDF للمطالبة"
+                                >
+                                  📎 {claim.pdf_url ? "تغيير PDF" : "رفع PDF"}
+                                  <input
+                                    type="file"
+                                    accept="application/pdf"
+                                    style={{ display: "none" }}
+                                    onChange={async (event) => {
+                                      const file = event.target.files?.[0];
+                                      event.target.value = "";
+                                      if (!file) return;
+                                      try {
+                                        await onAttachPdf(claim, file);
+                                      } catch (err) {
+                                        alert("تعذر رفع الملف: " + (err?.message || err));
+                                      }
+                                    }}
+                                  />
+                                </label>
                               )}
                               {claim.payment_status !== "خالي الطرف" &&
                                 claim.payment_status !== "جاري السداد" &&

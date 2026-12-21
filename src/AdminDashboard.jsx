@@ -2756,6 +2756,7 @@ export default function AdminDashboard({ currentUser, focusRequestId: propFocusI
               onPayInstallment={handleOpenInstallment}
               onSettleClaim={handleOpenSettle}
               onOpenDetails={setClaimDetails}
+              onAttachPdf={handleAttachClaimPdf}
               canManage={canManageClaims(currentUser)}
             />
           )}
