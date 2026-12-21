@@ -691,9 +691,12 @@ export async function uploadFile(bucket, path, body, options = {}) {
         try {
           return await uploadViaR2(bucket, path, body, { contentType, upsert });
         } catch (r2err) {
-          // نُظهر خطأ الرجوع الاحتياطي مع الإشارة لسبب السقوط
-          r2err.cause = err;
-          throw r2err;
+          // نُظهر سبب سقوط البوابة + سبب فشل البديل حتى يظهر التشخيص في الواجهة.
+          const combined = new Error(
+            `${err.message} — والرفع الاحتياطي فشل: ${r2err?.message || "R2 unavailable"}`
+          );
+          combined.cause = err;
+          throw combined;
         }
       }
       throw err;
