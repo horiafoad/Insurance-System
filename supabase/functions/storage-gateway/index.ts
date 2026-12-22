@@ -48,9 +48,11 @@ Deno.serve(async (req) => {
       if (!uploadUrl) {
         return json({ ok: false, error: "Missing x-upload-url" }, 400);
       }
+      const bytes = new Uint8Array(await req.arrayBuffer());
       const putHeaders: Record<string, string> = {
         "content-type": req.headers.get("content-type") || "application/octet-stream",
         "x-session-token": token,
+        "content-length": String(bytes.byteLength),
       };
       if (req.headers.get("x-upload-upsert") === "0") {
         putHeaders["if-none-match"] = "*";
@@ -58,7 +60,7 @@ Deno.serve(async (req) => {
       const upstream = await fetch(uploadUrl, {
         method: "PUT",
         headers: putHeaders,
-        body: req.body,
+        body: bytes,
       });
       return forward(upstream);
     }
