@@ -15,7 +15,7 @@ const GATEWAY = String(
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-session-token",
+    "authorization, x-client-info, apikey, content-type, x-session-token, x-upload-url, x-upload-upsert",
 };
 
 function json(body: Record<string, unknown>, status = 200): Response {
@@ -41,6 +41,31 @@ Deno.serve(async (req) => {
     const token = tokenFromRequest(req);
     const claims = await verifySession(token);
     if (!claims) return json({ ok: false, error: "Unauthorized" }, 401);
+
+    //مسار سريع: تمرير الملف الثنائي كما هو بدون Base64/JSON (أسرع وأخف للموبايل)
+    const uploadUrl = req.headers.get("x-upload-url");
+    if (req.method === "PUT" || uploadUrl) {
+      if (!uploadUrl) {
+        return json({ ok: false, error: "Missing x-upload-url" }, 400);
+      }
+      const putHeaders: Record<string, string> = {
+        "content-type": req.headers.get("content-type") || "application/octet-stream",
+        "x-session-token": token,
+      };
+      if (req.headers.get("x-upload-upsert") === "0") {
+        putHeaders["if-none-match"] = "*";
+      }
+      const upstream = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: putHeaders,
+        body: req.body,
+      });
+      return forward(upstream);
+    }
+
+    if (req.method !== "POST") {
+      return json({ ok: false, error: "Method not allowed" }, 405);
+    }
 
     const body = (await req.json()) as Record<string, unknown>;
     const headers: Record<string, string> = {

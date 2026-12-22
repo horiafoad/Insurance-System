@@ -580,16 +580,15 @@ async function uploadViaAsu(bucket, path, body, { contentType, upsert }) {
   const key = `${bucket}/${path}`;
   const ticket = await callAsuBackend("upload_ticket", { key, contentType });
 
-  const bodyBase64 = await fileToBase64(body);
+  // تمرير الملف كما هو (Binary) بدون تحويل Base64 لتقليل الحجم والوقت.
   const { data, error } = await supabase.functions.invoke("storage-gateway", {
-    headers: sessionHeaders(),
-    body: {
-      action: "put",
-      url: asuGatewayUrl(ticket.url),
-      contentType,
-      bodyBase64,
-      upsert,
+    headers: {
+      ...sessionHeaders(),
+      "content-type": contentType,
+      "x-upload-url": asuGatewayUrl(ticket.url),
+      "x-upload-upsert": upsert ? "1" : "0",
     },
+    body,
   });
   const status = Number(error?.context?.status || 0);
   if (error) {
