@@ -137,9 +137,6 @@ export default function WorkIndicatorsPanel() {
           <div>
             <div style={styles.breadcrumb}>قسم الاستحقاقات / مؤشرات العمل</div>
             <h2 style={styles.cardTitle}>🏆 مؤشرات الأداء حسب المسؤول</h2>
-            <p style={styles.cardSub}>
-              ربط المطالبات والقضايا وطلبات الخدمة بأسماء الموظفين — ترتيب، نسبة إنجاز، وعدد لكل موظف.
-            </p>
           </div>
         </div>
 

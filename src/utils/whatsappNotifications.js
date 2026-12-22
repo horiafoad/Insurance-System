@@ -1,11 +1,3 @@
-// ============================================================================
-// WhatsApp notification API wrapper (browser side).
-//
-// لا توجد أي مفاتيح Meta هنا. كل الإرسال يتم عبر Supabase Edge Functions:
-//   - update-service-request : حفظ الحالة بعد التحقق من الصلاحية
-//   - send-whatsapp          : إشعار / سجل / إعادة محاولة / إعدادات
-// ============================================================================
-
 import { supabase } from "../supabaseClient";
 import { sessionHeaders } from "./authSession";
 import { getAppBase } from "./pushNotifications";

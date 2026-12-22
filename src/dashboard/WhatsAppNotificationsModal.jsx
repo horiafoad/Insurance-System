@@ -162,8 +162,7 @@ export default function WhatsAppNotificationsModal({ onClose }) {
             </h3>
             <p style={{ ...styles.loginDescription, margin: 0 }}>
               الرقم الرسمي المرسل:{" "}
-              <strong dir="ltr">{WHATSAPP_OFFICIAL_NUMBER_DISPLAY}</strong> —
-              إعادة المحاولة تُحدّث نفس السجل ولا تُنشئ إشعارًا مكررًا.
+              <strong dir="ltr">{WHATSAPP_OFFICIAL_NUMBER_DISPLAY}</strong>
             </p>
           </div>
           <button style={styles.closeButton} onClick={onClose} title="إغلاق">

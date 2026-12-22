@@ -1,33 +1,3 @@
-// ============================================================================
-// Supabase Edge Function: send-whatsapp
-//
-// إرسال إشعارات WhatsApp للعملاء عبر Meta WhatsApp Cloud API + سجل الإشعارات.
-//
-// لا يصل Access Token إلى المتصفح إطلاقًا. كل الإعدادات السرية في Supabase
-// Edge Function Secrets:
-//   WHATSAPP_TOKEN
-//   WHATSAPP_PHONE_NUMBER_ID
-//   WHATSAPP_BUSINESS_ACCOUNT_ID        (اختياري، للتشخيص)
-//   WHATSAPP_AUTO_SEND                  ("true" فقط بعد اكتمال الاختبار)
-//   WHATSAPP_DRY_RUN                    ("true" لاختبار بدون إرسال حقيقي)
-//   WHATSAPP_TEMPLATE_NAME              (اسم قالب Meta المعتمد - يُفضّل في الإنتاج)
-//   WHATSAPP_TEMPLATE_REJECTED_NAME     (قالب الرفض الاختياري)
-//   WHATSAPP_TEMPLATE_LANG              (مثل ar أو ar_EG)
-//   WHATSAPP_TRACKING_BASE_URL          (رابط متابعة الطلب)
-//   WHATSAPP_SHARE_REJECTION_REASON     ("true" للسماح بعرض سبب الرفض)
-//   WHATSAPP_SERVICE_KEY                (لطلبات server-to-server القديمة فقط)
-//
-// الأوامر المدعومة:
-//   { action: "notify", requestId, status, event: "status_change"|"created" }
-//   { action: "notify-created", requestId }
-//   { action: "list", status?, requestId?, limit? }
-//   { action: "retry", notificationId }
-//   { action: "config" }
-//   { action: "raw", to, text }            (يتطلب x-whatsapp-key)
-//
-// لا يستقبل هذا النظام أي أوامر من WhatsApp، ولا يغيّر حالة أي طلب.
-// ============================================================================
-
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   verifySession,

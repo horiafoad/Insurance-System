@@ -1,7 +1,3 @@
-// Edge Function: storage-gateway
-// بروكسي للخادم المحلي للقسم (ASU gateway) حتى لا يحتاج المتصفح للوصول
-// إلى نطاق البوابة مباشرة. التوكن يُمرَّر من جلسة التطبيق ويُتحقق منه هنا.
-
 import {
   verifySession,
   tokenFromRequest,

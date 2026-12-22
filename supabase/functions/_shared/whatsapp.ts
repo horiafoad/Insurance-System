@@ -1,14 +1,3 @@
-// ============================================================================
-// Shared WhatsApp Cloud API + notification-log logic for Edge Functions.
-//
-// Used by:
-//   - send-whatsapp          (notify / retry / list / config / raw)
-//   - update-service-request (status update + notification)
-//
-// All Meta secrets are read from Supabase Edge Function secrets. Nothing here
-// is ever imported by the browser bundle.
-// ============================================================================
-
 import {
   buildDedupeKey,
   buildTemplateParams,

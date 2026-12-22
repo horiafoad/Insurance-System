@@ -28,15 +28,7 @@ import {
 } from "../utils/whatsappNotifications";
 import WhatsAppNotificationsModal from "./WhatsAppNotificationsModal";
 
-/* =========================================================================
-   WhatsApp — معاينة الرسائل + الربط بالإرسال التلقائي الرسمي
-   -------------------------------------------------------------------------
-   الإرسال الفعلي يتم من Supabase Edge Functions فقط (send-whatsapp /
-   update-service-request). لا توجد أي مفاتيح Meta في هذه الواجهة.
-   ========================================================================= */
-
-const WHATSAPP_OFFICIAL_NOTE =
-  "رقم الإرسال الرسمي – يتم الإرسال تلقائيًا من الخادم بعد اكتمال إعداد WhatsApp Business Platform.";
+const WHATSAPP_OFFICIAL_NOTE = "رقم الإرسال الرسمي لكلية الهندسة";
 
 // فتح واتساب يدويًا من حساب الموظف (احتياطي فقط، غير مفعّل افتراضيًا).
 // الإرسال الرسمي لا يستخدم هذا المسار إطلاقًا.
@@ -237,7 +229,7 @@ function WhatsAppPreviewModal({ request, onClose }) {
               </strong>
 
               <small style={{ opacity: 0.85, fontSize: 11, lineHeight: 1.5 }}>
-                عرض الشكل النهائي — الإرسال التلقائي يتم من الخادم
+                معاينة الرسالة
               </small>
             </div>
           </div>

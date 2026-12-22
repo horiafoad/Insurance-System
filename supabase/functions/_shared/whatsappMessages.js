@@ -1,15 +1,3 @@
-// ============================================================================
-// Shared WhatsApp message helpers (pure JS).
-//
-// This file is imported by:
-//   - Supabase Edge Functions (Deno): send-whatsapp / update-service-request
-//   - The React frontend: message preview and notification API wrapper
-//   - Node unit tests: scripts/whatsapp/tests/message-builder.test.mjs
-//
-// Keep it free of Deno / browser / Vite environment APIs so all three runtimes
-// can use the exact same message and phone-normalisation rules.
-// ============================================================================
-
 export const WHATSAPP_ENTITY_NAME = "كلية الهندسة – جامعة عين شمس";
 export const WHATSAPP_DEPARTMENT_NAME = "إدارة الاستحقاقات";
 

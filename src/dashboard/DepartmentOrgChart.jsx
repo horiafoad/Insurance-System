@@ -135,7 +135,6 @@ export default function DepartmentOrgChart() {
         <div>
           <div style={styles.breadcrumb}>قسم الاستحقاقات / الهيكل التنظيمي</div>
           <h2 style={styles.cardTitle}>🏛️ من يعمل ماذا في القسم</h2>
-          <p style={styles.cardSub}>هيكل تنظيمي يوضّح مسؤولية كل موظف — يمكن تعديل الوظيفة والمهام مباشرة.</p>
         </div>
         <button style={styles.primaryButton} onClick={() => setShowAdd(true)}>
           ＋ إضافة موظف
