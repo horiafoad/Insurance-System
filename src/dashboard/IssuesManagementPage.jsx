@@ -513,6 +513,7 @@ export default function IssuesManagementPage({ currentUser }) {
 
   const handlePdfSubmit = async (e) => {
     e.preventDefault();
+    const needsPayDate = casePayStatus === "تم الصرف";
     if (
       !pdfFile ||
       !caseNumber ||
@@ -522,10 +523,12 @@ export default function IssuesManagementPage({ currentUser }) {
       !caseTotal ||
       !caseNet ||
       !casePayStatus ||
-      !casePayDate
+      (needsPayDate && !casePayDate)
     ) {
       setError(
-        "يرجى ملء جميع البيانات المطلوبة (رقم القضية، الاسم، الشهر، الأساسي، الإجمالي، الصافي، حالة الصرف، تاريخ الصرف) واختيار ملف PDF"
+        "يرجى ملء جميع البيانات المطلوبة (رقم القضية، الاسم، الشهر، الأساسي، الإجمالي، الصافي، حالة الصرف" +
+          (needsPayDate ? "، تاريخ الصرف" : "") +
+          ") واختيار ملف PDF"
       );
       return;
     }
@@ -557,7 +560,7 @@ export default function IssuesManagementPage({ currentUser }) {
         "الاجمالي": caseTotal,
         "الصافي": caseNet,
         "حاله الصرف": casePayStatus,
-        "تاريخ الصرف": casePayDate,
+        "تاريخ الصرف": needsPayDate ? casePayDate : "",
       };
 
       const { data: issueData, error: issueError } = await supabase
@@ -581,7 +584,7 @@ export default function IssuesManagementPage({ currentUser }) {
           )
             ? normalizePaymentStatus(casePayStatus)
             : casePayStatus,
-          payment_date: casePayDate,
+          payment_date: needsPayDate ? casePayDate : null,
         })
         .select()
         .single();
@@ -1813,7 +1816,11 @@ export default function IssuesManagementPage({ currentUser }) {
                   <label style={styles.formLabel}>حالة الصرف *</label>
                   <select
                     value={casePayStatus}
-                    onChange={(e) => setCasePayStatus(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setCasePayStatus(value);
+                      if (value !== "تم الصرف") setCasePayDate("");
+                    }}
                     style={styles.input}
                     required
                   >
@@ -1825,16 +1832,18 @@ export default function IssuesManagementPage({ currentUser }) {
                     ))}
                   </select>
                 </div>
-                <div style={styles.formGroup}>
-                  <label style={styles.formLabel}>تاريخ الصرف *</label>
-                  <input
-                    type="date"
-                    value={casePayDate}
-                    onChange={(e) => setCasePayDate(e.target.value)}
-                    style={styles.input}
-                    required
-                  />
-                </div>
+                {casePayStatus === "تم الصرف" && (
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>تاريخ الصرف *</label>
+                    <input
+                      type="date"
+                      value={casePayDate}
+                      onChange={(e) => setCasePayDate(e.target.value)}
+                      style={styles.input}
+                      required
+                    />
+                  </div>
+                )}
                 <div style={styles.formGroup}>
                   <label style={styles.formLabel}>الموظف المسؤول</label>
                   <select
